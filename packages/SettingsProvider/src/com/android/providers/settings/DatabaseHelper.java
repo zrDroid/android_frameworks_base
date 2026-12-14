@@ -2170,6 +2170,12 @@ class DatabaseHelper extends SQLiteOpenHelper {
     private void loadDefaultHapticSettings(SQLiteStatement stmt) {
         loadBooleanSetting(stmt, Settings.System.HAPTIC_FEEDBACK_ENABLED,
                 R.bool.def_haptic_feedback);
+        loadIntegerSetting(stmt, Settings.System.HAPTIC_FEEDBACK_INTENSITY,
+                R.integer.def_haptic_feedback_intensity);
+        loadBooleanSetting(stmt, Settings.System.KEYBOARD_VIBRATION_ENABLED,
+                R.bool.def_keyboard_vibration_enabled);
+        loadIntegerSetting(stmt, Settings.System.KEYBOARD_VIBRATION_INTENSITY,
+                R.integer.def_keyboard_vibration_intensity);
     }
 
     private void loadSecureSettings(SQLiteDatabase db) {
@@ -2328,6 +2334,8 @@ class DatabaseHelper extends SQLiteOpenHelper {
                     AudioManager.RINGER_MODE_NORMAL);
 
             loadDefaultAnimationSettings(stmt);
+            loadFractionSetting(stmt, Settings.Global.ANIMATOR_DURATION_SCALE,
+                    R.fraction.def_animator_duration_scale, 1);
 
             // --- Previously in 'secure'
             loadBooleanSetting(stmt, Settings.Global.WIFI_ON,
