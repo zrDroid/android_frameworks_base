@@ -2127,6 +2127,15 @@ class DatabaseHelper extends SQLiteOpenHelper {
             loadIntegerSetting(stmt, Settings.System.USER_ROTATION, R.integer.def_user_rotation);
 
             loadDefaultHapticSettings(stmt);
+            // Seed OFF for both legacy switches and modern intensity-based settings.
+            // Leave enabled intensities unset so devices retain their normal vibration strength.
+            if (!mContext.getResources().getBoolean(R.bool.def_haptic_feedback)) {
+                loadSetting(stmt, Settings.System.HAPTIC_FEEDBACK_INTENSITY, 0);
+            }
+            if (!mContext.getResources().getBoolean(R.bool.def_keyboard_vibration_enabled)) {
+                loadSetting(stmt, Settings.System.KEYBOARD_VIBRATION_ENABLED, 0);
+                loadSetting(stmt, Settings.System.KEYBOARD_VIBRATION_INTENSITY, 0);
+            }
 
             loadBooleanSetting(stmt, Settings.System.NOTIFICATION_LIGHT_PULSE,
                     R.bool.def_notification_pulse);
@@ -2170,12 +2179,6 @@ class DatabaseHelper extends SQLiteOpenHelper {
     private void loadDefaultHapticSettings(SQLiteStatement stmt) {
         loadBooleanSetting(stmt, Settings.System.HAPTIC_FEEDBACK_ENABLED,
                 R.bool.def_haptic_feedback);
-        loadIntegerSetting(stmt, Settings.System.HAPTIC_FEEDBACK_INTENSITY,
-                R.integer.def_haptic_feedback_intensity);
-        loadBooleanSetting(stmt, Settings.System.KEYBOARD_VIBRATION_ENABLED,
-                R.bool.def_keyboard_vibration_enabled);
-        loadIntegerSetting(stmt, Settings.System.KEYBOARD_VIBRATION_INTENSITY,
-                R.integer.def_keyboard_vibration_intensity);
     }
 
     private void loadSecureSettings(SQLiteDatabase db) {
