@@ -2127,12 +2127,9 @@ class DatabaseHelper extends SQLiteOpenHelper {
             loadIntegerSetting(stmt, Settings.System.USER_ROTATION, R.integer.def_user_rotation);
 
             loadDefaultHapticSettings(stmt);
-            // Seed OFF for both legacy switches and modern intensity-based settings.
-            // Leave enabled intensities unset so devices retain their normal vibration strength.
+            // Initialize touch and keyboard feedback from the same haptic default.
             if (!mContext.getResources().getBoolean(R.bool.def_haptic_feedback)) {
                 loadSetting(stmt, Settings.System.HAPTIC_FEEDBACK_INTENSITY, 0);
-            }
-            if (!mContext.getResources().getBoolean(R.bool.def_keyboard_vibration_enabled)) {
                 loadSetting(stmt, Settings.System.KEYBOARD_VIBRATION_ENABLED, 0);
                 loadSetting(stmt, Settings.System.KEYBOARD_VIBRATION_INTENSITY, 0);
             }
