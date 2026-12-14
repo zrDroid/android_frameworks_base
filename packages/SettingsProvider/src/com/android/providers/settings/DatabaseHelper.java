@@ -2334,8 +2334,6 @@ class DatabaseHelper extends SQLiteOpenHelper {
                     AudioManager.RINGER_MODE_NORMAL);
 
             loadDefaultAnimationSettings(stmt);
-            loadFractionSetting(stmt, Settings.Global.ANIMATOR_DURATION_SCALE,
-                    R.fraction.def_animator_duration_scale, 1);
 
             // --- Previously in 'secure'
             loadBooleanSetting(stmt, Settings.Global.WIFI_ON,
