@@ -32,6 +32,7 @@ import android.os.CreateAppDataResult;
 import android.os.IBinder;
 import android.os.IInstalld;
 import android.os.ParcelFileDescriptor;
+import android.os.Process;
 import android.os.ReconcileSdkDataArgs;
 import android.os.RemoteException;
 import android.os.ServiceManager;
@@ -368,15 +369,25 @@ public class Installer extends SystemService {
         try {
             mInstalld.clearAppData(uuid, packageName, userId, flags, ceDataInode, pccCeDataInode);
 
+            final int pid = Binder.getCallingPid();
+            final int uid = Binder.getCallingUid();
+            EventLog.writeEvent(EventLogTags.INSTALLER_CLEAR_APP_DATA_CALLER, pid, uid, packageName,
+                    flags);
+
+            // PackageManager clears only code caches after an OTA while keeping ART profiles.
+            // Retain the caller event, but avoid the redundant stack for each successful
+            // in-process maintenance call. Keep full stacks for actual app-data clears.
+            if (pid == Process.myPid() && uid == Process.SYSTEM_UID
+                    && flags == (FLAG_STORAGE_DE | FLAG_STORAGE_CE | FLAG_STORAGE_EXTERNAL
+                            | FLAG_CLEAR_CODE_CACHE_ONLY | FLAG_CLEAR_APP_DATA_KEEP_ART_PROFILES)) {
+                return;
+            }
+
             final StackTraceElement[] elements = Thread.currentThread().getStackTrace();
             String className;
             String methodName;
             String fileName;
             int lineNumber;
-            final int pid = Binder.getCallingPid();
-            final int uid = Binder.getCallingUid();
-            EventLog.writeEvent(EventLogTags.INSTALLER_CLEAR_APP_DATA_CALLER, pid, uid, packageName,
-                    flags);
             // Skip the first two elements since they are always the same, ie
             // Thread#getStackTrace() and VMStack#getThreadStackTrace()
             for (int i = 2; i < elements.length; i++) {

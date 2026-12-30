@@ -138,7 +138,7 @@ public class AppDataHelper {
 
         // TODO(b/211761016): should we still create the profile dirs?
         if (!shouldHaveAppStorage(ps)) {
-            Slog.w(TAG, "Skipping preparing app data for " + ps.getPackageName());
+            logSkippingAppStorage(ps);
             return;
         }
 
@@ -191,7 +191,7 @@ public class AppDataHelper {
             return;
         }
         if (!shouldHaveAppStorage(psi)) {
-            Slog.w(TAG, "Skipping preparing app data for " + psi.getPackageName());
+            logSkippingAppStorage(psi);
             return;
         }
         final PackageSetting ps;
@@ -728,6 +728,16 @@ public class AppDataHelper {
                 // Package isn't found, but that should only happen due to race.
                 Slog.w(TAG, e);
             }
+        }
+    }
+
+    private void logSkippingAppStorage(PackageStateInternal ps) {
+        final String message = "Skipping preparing app data for " + ps.getPackageName();
+        if (ps.isApex()) {
+            // APEX packages themselves do not need application data directories.
+            Slog.d(TAG, message);
+        } else {
+            Slog.w(TAG, message);
         }
     }
 
